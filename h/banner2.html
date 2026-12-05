@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>背景バナー 第2弾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Klee+One:wght@600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1a1a1c;color:#ddd;font-family:-apple-system,"Hiragino Sans",sans-serif}
+header{padding:18px 16px 4px}h1{font-size:17px;margin:0 0 6px}p.n{font-size:12px;color:#999;margin:0 0 10px;line-height:1.6}
+h2{font-size:15px;margin:26px 16px 8px;color:#fff}
+.card{margin:0 12px 26px}
+.card img.out{width:100%;display:block;border-radius:6px;background:#000}
+.meta{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 0}
+.no{font-weight:700;color:#fff;font-size:14px}.no b{color:#e0384f;margin-right:6px}
+.why{font-size:11.5px;color:#aaa;margin:3px 2px 0;line-height:1.6}
+.phone{width:200px;margin:10px 0 0 2px;border-radius:18px;overflow:hidden;background:#000;position:relative;border:1px solid #333}
+.phone .bn{width:100%;display:block}
+.phone .ui{position:absolute;inset:0;pointer-events:none}
+.tog{font-size:11px;color:#bbb}
+canvas{display:none}
+</style></head><body>
+<header><h1>TikTok背景バナー 第2弾（写真・絵の案を中心に）</h1>
+<p class="n">画像を長押しすると、そのまま保存できます。下の小さな画面は、プロフィールに乗せた時の目安です（アイコン・名前が真ん中付近に重なるので、主役は上側や左右に置いています）。</p></header>
+<div id="list"></div>
+<script>
+const W=2088,H=800;
+const RED='#b8122c';
+const U=id=>`https://images.unsplash.com/${id}?w=2400&q=88&auto=format&fit=max`;
+function load(src){return new Promise((ok,ng)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=ng;i.src=src})}
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647}
+function cover(c,img,fx=.5,fy=.5,zoom=1,x0=0,y0=0,w=W,h=H){const s=Math.max(w/img.width,h/img.height)*zoom;const dw=img.width*s,dh=img.height*s;const dx=x0+(w-dw)*fx,dy=y0+(h-dh)*fy;c.drawImage(img,dx,dy,dw,dh)}
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function grade(c,stops,{contrast=1,gamma=1,x=0,y=0,w=W,h=H}={}){const d=c.getImageData(x,y,w,h),p=d.data;const S=stops.map(([t,col])=>[t,hex(col)]);
+ const lut=[];for(let i=0;i<256;i++){let v=i/255;v=Math.pow(v,gamma);v=(v-.5)*contrast+.5;v=Math.min(1,Math.max(0,v));let k=0;while(k<S.length-2&&v>S[k+1][0])k++;const [t0,a]=S[k],[t1,b]=S[k+1];const f=Math.min(1,Math.max(0,(v-t0)/(t1-t0||1)));lut[i]=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+ for(let i=0;i<p.length;i+=4){const l=Math.round(.299*p[i]+.587*p[i+1]+.114*p[i+2]);const o=lut[l];p[i]=o[0];p[i+1]=o[1];p[i+2]=o[2]}c.putImageData(d,x,y)}
+let NOISE;function grain(c,a=.10){if(!NOISE){NOISE=document.createElement('canvas');NOISE.width=NOISE.height=512;const n=NOISE.getContext('2d');const d=n.createImageData(512,512);const r=rnd(7);for(let i=0;i<d.data.length;i+=4){const v=128+(r()-.5)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}n.putImageData(d,0,0)}
+ c.save();c.globalAlpha=a;c.globalCompositeOperation='overlay';c.fillStyle=c.createPattern(NOISE,'repeat');c.fillRect(0,0,W,H);c.restore()}
+function vignette(c,s=.6,cx=W/2,cy=H/2){const g=c.createRadialGradient(cx,cy,H*.35,cx,cy,W*.62);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${s})`);c.fillStyle=g;c.fillRect(0,0,W,H)}
+function lin(c,y0,y1,a0,a1,col='0,0,0'){const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(${col},${a0})`);g.addColorStop(1,`rgba(${col},${a1})`);c.fillStyle=g;c.fillRect(0,Math.min(y0,y1),W,Math.abs(y1-y0))}
+function hlin(c,x0,x1,a0,a1,col='0,0,0'){const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,`rgba(${col},${a0})`);g.addColorStop(1,`rgba(${col},${a1})`);c.fillStyle=g;c.fillRect(Math.min(x0,x1),0,Math.abs(x1-x0),H)}
+function spline(c,pts){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;c.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}}
+function thread(c,pts,{w=3.2,glow=1,col=RED}={}){c.save();c.lineCap='round';c.lineJoin='round';
+ if(glow){c.shadowColor='rgba(230,30,60,.9)';[46,18].forEach((b,k)=>{c.shadowBlur=b*glow;c.strokeStyle=`rgba(200,20,45,${k?0.55:0.35})`;c.lineWidth=w*(k?1.6:2.4);spline(c,pts);c.stroke()})}
+ c.shadowBlur=0;c.strokeStyle=col;c.lineWidth=w;spline(c,pts);c.stroke();
+ c.strokeStyle='rgba(255,170,175,.55)';c.lineWidth=w*.28;c.translate(-w*.18,-w*.22);spline(c,pts);c.stroke();c.restore()}
+function sag(a,b,d,n=14){const r=[];for(let i=0;i<=n;i++){const t=i/n;r.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t+Math.sin(Math.PI*t)*d])}return r}
+function txt(c,s,x,y,{f='Shippori Mincho B1',wt=700,sz=60,col='#fff',sp=0,al='left',sh=0,a=1}={}){c.save();c.globalAlpha=a;c.font=`${wt} ${sz}px "${f}"`;c.letterSpacing=sp+'px';c.textAlign=al;c.textBaseline='alphabetic';c.fillStyle=col;if(sh){c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=sh}c.fillText(s,x,y);c.restore()}
+function vtxt(c,s,x,y,{f='Shippori Mincho B1',wt=700,sz=60,col='#fff',gap=1.12,sh=0}={}){c.save();c.font=`${wt} ${sz}px "${f}"`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;if(sh){c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=sh}let yy=y;for(const ch of s){if('、。'.includes(ch)){c.fillText(ch,x+sz*.55,yy-sz*.35)}else c.fillText(ch,x,yy);yy+=sz*gap}c.restore()}
+function rule(c,x,y,w,col=RED,t=3){c.fillStyle=col;c.fillRect(x,y,w,t)}
+
+/* ===== 各案 ===== */
+const NAVY=[[0,'#03081a'],[.38,'#0e1b3d'],[.72,'#4a5f8f'],[1,'#e6ebf5']];
+const MONO=[[0,'#000000'],[.5,'#5a5a5a'],[1,'#f4f4f2']];
+const A=[];
+
+/* ---- 恋柱 ---- */
+A.push({g:'k',no:'恋01',name:'図書館に、赤い糸',why:'「恋愛学校」を一番まっすぐ見せる案。歴史ある図書館＝学問の重み（権威）、紺一色に赤い糸だけ色を残すことで、アイコンの赤い糸とつながります。字は左上に小さく1行だけ。',
+ async draw(c){const im=await load(U('photo-1732456604673-275c66408308'));cover(c,im,.5,.62,1.05);grade(c,NAVY,{contrast:1.18,gamma:1.05});
+  lin(c,0,260,.55,0);lin(c,H*.55,H,0,.75);vignette(c,.55);
+  thread(c,[[-40,420],[300,452],[640,438],[980,470],[1180,462],[1300,420],[1340,372],[1300,345],[1255,372],[1290,430],[1420,470],[1760,455],[2130,488]],{w:3.4});
+  txt(c,'恋を、学ぶ場所。',120,170,{sz:68,sp:10,sh:20});txt(c,'KOIBASHIRA ACADEMY  ·  恋愛研究77本 × AI',124,222,{f:'Cormorant Garamond',wt:600,sz:24,sp:5,a:.78});grain(c,.12)}});
+
+A.push({g:'k',no:'恋02',name:'同じ夜の、二つの窓',why:'物語で引き込む案。夜のマンションの離れた2つの窓を赤い糸が結ぶ。「どこかに相手がいる」を言葉なしで伝え、片思い・婚活・別れた後の誰にでも刺さる受け皿の広さがあります。',
+ async draw(c){const im=await load(U('photo-1671184000199-8c47b23145ee'));cover(c,im,.5,.45,1.0);grade(c,[[0,'#02050f'],[.35,'#0b1636'],[.7,'#6d84b8'],[1,'#f1f4fb']],{contrast:1.15});
+  lin(c,H*.6,H,0,.7);vignette(c,.5);
+  const P=window.__win||[[560,250],[1530,330]];thread(c,sag(P[0],P[1],120,18),{w:3});
+  txt(c,'同じ夜の、どこかに。',W-120,150,{sz:52,sp:8,al:'right',sh:18,a:.95});grain(c,.12)}});
+
+A.push({g:'k',no:'恋03',name:'恋柱学園の校章',why:'権威を一番強く出す案。海外の名門校のような校章（赤い糸の結び目＋円の銘）で「ちゃんとした学びの場」と一目で分かる。「恋は、学べる。」は恋愛の研究機関The School of Lifeの考え方と同じ方向です。',
+ async draw(c){const g=c.createRadialGradient(W*.28,H*.35,40,W*.4,H*.5,W*.75);g.addColorStop(0,'#1d2f5c');g.addColorStop(.55,'#0d1a3a');g.addColorStop(1,'#050b1c');c.fillStyle=g;c.fillRect(0,0,W,H);
+  // 布目
+  c.save();c.globalAlpha=.05;c.strokeStyle='#fff';for(let y=0;y<H;y+=5){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.globalAlpha=.03;for(let x=0;x<W;x+=5){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}c.restore();
+  const cx=470,cy=370,R=230;c.save();c.strokeStyle='rgba(225,230,242,.85)';c.lineWidth=3;c.beginPath();c.arc(cx,cy,R,0,7);c.stroke();c.lineWidth=1.4;c.beginPath();c.arc(cx,cy,R-16,0,7);c.stroke();c.beginPath();c.arc(cx,cy,R-74,0,7);c.stroke();c.restore();
+  // 円周の銘
+  const s='KOIBASHIRA  ·  ACADEMIA  AMORIS  ·  EST. MMXXVI  ·  ';c.save();c.font='600 30px "Cormorant Garamond"';c.fillStyle='rgba(225,230,242,.9)';c.textAlign='center';c.textBaseline='middle';const tot=s.length;for(let i=0;i<tot;i++){const a=-Math.PI/2+i/tot*Math.PI*2;c.save();c.translate(cx+Math.cos(a)*(R-45),cy+Math.sin(a)*(R-45));c.rotate(a+Math.PI/2);c.fillText(s[i],0,0);c.restore()}c.restore();
+  // 中央：恋 と 結び目
+  txt(c,'恋',cx,cy+52,{sz:150,al:'center',col:'#eef1f8',wt:800});
+  thread(c,[[cx-150,cy+70],[cx-90,cy+20],[cx-30,cy+95],[cx+40,cy+30],[cx+10,cy-15],[cx-35,cy+30],[cx+60,cy+90],[cx+150,cy+60]],{w:4.2,glow:.8});
+  // 右の言葉
+  txt(c,'恋は、学べる。',900,380,{sz:118,sp:14,wt:800,sh:10});
+  rule(c,906,430,90);txt(c,'恋愛研究77本 × AI  ／  あなた1人のための答え',906,488,{sz:32,sp:4,wt:500,a:.85});
+  vignette(c,.45);grain(c,.10)}});
+
+A.push({g:'k',no:'恋04',name:'研究ノートの青写真',why:'「研究を土台にしている」を写真で見せる案。昔の論文や手紙を、青写真（紺と白だけの古い印刷）の色にして紺に統一。赤い糸がその上を横切ります。字なしの雰囲気案。',
+ async draw(c){const im=await load(U('photo-1643377542165-9818a038c880'));cover(c,im,.5,.5,1.1);grade(c,[[0,'#06102a'],[.45,'#163171'],[.78,'#8fa6d6'],[1,'#f2f5fb']],{contrast:1.25,gamma:.95});
+  lin(c,H*.55,H,0,.6);vignette(c,.55);
+  thread(c,[[-30,300],[380,360],[820,300],[1150,390],[1500,330],[1820,410],[2120,360]],{w:3.4});grain(c,.13)}});
+
+A.push({g:'k',no:'恋05',name:'紺の黒板「恋愛学 第1講」',why:'「恋愛学校っぽさ」を一番楽しく出す案。紺の黒板にチョークで講義の板書（4つの恋の型の図）。赤いチョークの線だけが目立ちます。授業を受けに来た感覚になります。',
+ async draw(c){c.fillStyle='#142440';c.fillRect(0,0,W,H);const r=rnd(42);
+  for(let i=0;i<70;i++){const x=r()*W,y=r()*H,rad=80+r()*260;const g=c.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba(200,215,240,.045)');g.addColorStop(1,'rgba(200,215,240,0)');c.fillStyle=g;c.fillRect(x-rad,y-rad,rad*2,rad*2)}
+  c.save();c.globalAlpha=.05;c.strokeStyle='#dfe7f5';for(let i=0;i<40;i++){c.lineWidth=20+r()*40;c.beginPath();const y=r()*H;c.moveTo(r()*W,y);c.bezierCurveTo(r()*W,y+(r()-.5)*80,r()*W,y+(r()-.5)*80,r()*W,y+(r()-.5)*60);c.stroke()}c.restore();
+  const chalk=(s,x,y,sz,col='#eef2f7',al='left')=>{for(let k=0;k<3;k++)txt(c,s,x+(r()-.5)*2,y+(r()-.5)*2,{f:'Klee One',wt:600,sz,col,al,a:.55})};
+  chalk('恋愛学  第1講',130,150,46);c.fillStyle='rgba(238,242,247,.6)';c.fillRect(130,170,330,3);
+  chalk('恋は、学べる。',130,330,112);
+  chalk('― 恋愛研究77本から ―',136,410,34,'#c9d3e4');
+  // 図：4つの型
+  const ox=1500,oy=340;c.save();c.strokeStyle='rgba(238,242,247,.7)';c.lineWidth=4;c.beginPath();c.moveTo(ox-300,oy);c.lineTo(ox+300,oy);c.moveTo(ox,oy-230);c.lineTo(ox,oy+230);c.stroke();c.restore();
+  chalk('不安',ox+10,oy-200,32,'#c9d3e4');chalk('回避',ox+300,oy-14,32,'#c9d3e4','right');
+  chalk('安定',ox-250,oy+130,44);chalk('不安型',ox+70,oy-90,44);chalk('回避型',ox-250,oy-90,44);chalk('恐れ型',ox+70,oy+130,44);
+  c.save();c.strokeStyle='rgba(205,40,60,.85)';c.lineWidth=7;c.lineCap='round';c.beginPath();c.ellipse(ox-175,oy+115,120,58,-.06,0,6.4);c.stroke();c.restore();
+  vignette(c,.5);grain(c,.14)}});
+
+A.push({g:'k',no:'恋06',name:'星図に結ぶ赤い糸',why:'字なしで「運命」と「科学」を同時に見せる案。天文学の星図（座標の線・星の記号）の上で、2つの星だけを赤い糸が結ぶ。紺一色で上品、アイコンとも完全に一致します。',
+ async draw(c){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#030818');g.addColorStop(1,'#0c1a3a');c.fillStyle=g;c.fillRect(0,0,W,H);const r=rnd(11);
+  c.save();c.strokeStyle='rgba(170,190,230,.13)';c.lineWidth=1.3;for(let k=1;k<9;k++){c.beginPath();c.arc(W*.5,H*2.4,H*1.2+k*170,Math.PI*1.1,Math.PI*1.9);c.stroke()}for(let k=-6;k<=6;k++){c.beginPath();c.moveTo(W*.5,H*2.4);c.lineTo(W*.5+k*420,-200);c.stroke()}c.restore();
+  for(let i=0;i<900;i++){const x=r()*W,y=r()*H,s=Math.pow(r(),6)*3.2+.4;c.fillStyle=`rgba(230,236,250,${.25+r()*.6})`;c.beginPath();c.arc(x,y,s,0,7);c.fill()}
+  const star=(x,y,s)=>{const gg=c.createRadialGradient(x,y,0,x,y,s*9);gg.addColorStop(0,'rgba(240,244,255,1)');gg.addColorStop(.15,'rgba(200,215,255,.55)');gg.addColorStop(1,'rgba(200,215,255,0)');c.fillStyle=gg;c.beginPath();c.arc(x,y,s*9,0,7);c.fill();c.strokeStyle='rgba(235,240,255,.5)';c.lineWidth=1;c.beginPath();c.moveTo(x-s*7,y);c.lineTo(x+s*7,y);c.moveTo(x,y-s*7);c.lineTo(x,y+s*7);c.stroke()};
+  // 星座の細線
+  c.save();c.strokeStyle='rgba(200,215,245,.28)';c.lineWidth=1.4;c.setLineDash([2,7]);[[[260,210],[420,300],[520,250],[640,330]],[[1450,180],[1600,260],[1720,200],[1880,280]]].forEach(L=>{c.beginPath();L.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke()});c.restore();
+  const a=[640,330],b=[1450,180];star(...a,5);star(...b,5);[[260,210],[420,300],[520,250],[1600,260],[1720,200],[1880,280]].forEach(p=>star(...p,2.2));
+  thread(c,sag(a,b,150,20),{w:2.8});
+  txt(c,'α  あなた',a[0]+26,a[1]+48,{f:'Cormorant Garamond',wt:500,sz:26,sp:3,a:.75});txt(c,'β  まだ見ぬ人',b[0]-26,b[1]-24,{f:'Cormorant Garamond',wt:500,sz:26,sp:3,al:'right',a:.75});
+  lin(c,H*.6,H,0,.55);grain(c,.08)}});
+
+/* ---- 男RICH ---- */
+A.push({g:'m',no:'男01',name:'彫像と「己を知れ。」',why:'権威×かっこよさの最強の組み合わせ。古代ギリシャの神殿に刻まれた「汝自身を知れ」と、大理石の彫像。男の自己啓発で今いちばん強い世界観（彫像×白黒）で、診断（自分を知る）と意味が一致します。',
+ async draw(c){c.fillStyle='#000';c.fillRect(0,0,W,H);const im=await load(U('photo-1670813885725-e3c5391dcd31'));cover(c,im,.5,.42,1.0,W*.42,0,W*.58,H);grade(c,MONO,{contrast:1.35,gamma:1.1});
+  hlin(c,W*.42,W*.6,1,0);lin(c,H*.6,H,0,.6);
+  txt(c,'己を知れ。',150,330,{sz:132,sp:18,wt:800});rule(c,156,382,80);
+  txt(c,'ΓΝΩΘΙ ΣΕΑΥΤΟΝ  ―  KNOW THYSELF',156,440,{f:'Cormorant Garamond',wt:600,sz:28,sp:6,a:.7});grain(c,.12)}});
+
+A.push({g:'m',no:'男02',name:'逆光の男',why:'言葉なしで「強い男」を見せる雰囲気案。暗闇に輪郭だけ光る男。顔が見えないので誰でも自分を重ねられ、写真の重さで高級感が出ます。右上に小さく名前だけ。',
+ async draw(c){c.fillStyle='#000';c.fillRect(0,0,W,H);const im=await load(U('photo-1584462746497-276f4aeb9fca'));cover(c,im,.5,.3,1.0,W*.08,0,W*.6,H);grade(c,MONO,{contrast:1.4,gamma:1.15});
+  hlin(c,W*.08,W*.2,1,0);hlin(c,W*.5,W*.68,0,1);lin(c,H*.65,H,0,.5);
+  txt(c,'静かに、強くなれ。',W-150,300,{sz:70,sp:12,al:'right'});rule(c,W-230,340,80);txt(c,'男RICH',W-150,400,{f:'Shippori Mincho B1',wt:700,sz:30,sp:10,al:'right',a:.7});grain(c,.12)}});
+
+A.push({g:'m',no:'男03',name:'盤上の王',why:'「戦略で勝つ男」を物で語る案。白黒のチェスの王。お金・仕事・恋の全部に通じる「先を読む」という意味が、言葉を読まなくても伝わります。',
+ async draw(c){const im=await load(U('photo-1560174068-db2f21bed320'));cover(c,im,.5,.55,1.0);grade(c,MONO,{contrast:1.3,gamma:1.25});
+  hlin(c,W*.45,W,0,.85);lin(c,H*.6,H,0,.55);vignette(c,.5);
+  txt(c,'人生は、',W-170,280,{sz:78,sp:12,al:'right'});txt(c,'一手で変わる。',W-170,380,{sz:78,sp:12,al:'right'});rule(c,W-250,420,80);grain(c,.12)}});
+
+A.push({g:'m',no:'男04',name:'袖を整える手',why:'「一流の男の身だしなみ」を切り取った案。スーツの袖口を直す手元だけ。顔なし・細部だけの写真は高級ブランド広告の定番で、品のある強さが出ます。',
+ async draw(c){c.fillStyle='#000';c.fillRect(0,0,W,H);const im=await load(U('photo-1676377630356-d8e7acd02ead'));cover(c,im,.5,.35,1.25,0,0,W*.55,H);grade(c,MONO,{contrast:1.3,gamma:1.1});
+  hlin(c,W*.4,W*.56,0,1);lin(c,H*.65,H,0,.5);
+  txt(c,'整えた男から、',W*.6,300,{sz:70,sp:10});txt(c,'上に行く。',W*.6,395,{sz:70,sp:10});rule(c,W*.6+4,435,80);grain(c,.12)}});
+
+A.push({g:'m',no:'男05',name:'雨の東京駅、ひとり',why:'映画の1場面のような案。雨の東京駅前を傘で歩く1人。「群れるな。」の一言と合わさり、孤独に強くなる男の物語が浮かびます。',
+ async draw(c){const im=await load(U('photo-1707176651899-57e65a371a1c'));cover(c,im,.5,.6,1.0);grade(c,MONO,{contrast:1.25,gamma:1.15});
+  lin(c,0,300,.6,0);lin(c,H*.6,H,0,.6);vignette(c,.55);
+  txt(c,'群れるな。',150,230,{sz:110,sp:16,wt:800,sh:20});rule(c,156,275,80);grain(c,.13)}});
+
+A.push({g:'m',no:'男06',name:'名前だけの看板',why:'VOGUEや研究所の看板と同じ「名前だけで勝負する」案。黒の地に男RICHの名前を大きく彫り込み、赤い一本線と数字の一行で中身の濃さを見せます。一番ブランドらしい形。',
+ async draw(c){const g=c.createRadialGradient(W*.5,H*.2,50,W*.5,H*.5,W*.7);g.addColorStop(0,'#2a2a2a');g.addColorStop(1,'#050505');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.06;const r=rnd(5);c.strokeStyle='#fff';for(let i=0;i<500;i++){c.lineWidth=r()*1.2;const y=r()*H;c.beginPath();c.moveTo(0,y);c.lineTo(W,y+(r()-.5)*6);c.stroke()}c.restore();
+  c.save();c.font='800 190px "Shippori Mincho B1"';c.letterSpacing='34px';c.textAlign='center';c.fillStyle='#000';c.fillText('男RICH',W/2+2,365);c.fillStyle='#ececea';c.shadowColor='rgba(255,255,255,.12)';c.shadowBlur=30;c.fillText('男RICH',W/2,360);c.restore();
+  rule(c,W/2-60,410,120);txt(c,'約580億通りの答えから、お前の正体を暴く。',W/2,478,{sz:36,sp:8,al:'center',wt:500,a:.85});grain(c,.12)}});
+
+A.push({g:'m',no:'男07',name:'螺旋階段の頂上',why:'字なしの雰囲気案（抽象）。真上から見た螺旋階段の中心に、赤い点が1つだけ。「上に登り続ける男」を図形だけで語ります。',
+ async draw(c){const im=await load(U('photo-1495045197504-5128e3c8469f'));c.fillStyle='#000';c.fillRect(0,0,W,H);cover(c,im,.5,.5,1.0,W*.5-H*.9,0,H*1.8,H);grade(c,MONO,{contrast:1.4,gamma:1.4});
+  hlin(c,0,W*.5-H*.9+180,1,0);hlin(c,W*.5+H*.9-180,W,0,1);
+  window.__dot&&(()=>{})();const d=window.__dot||[W*.5,H*.5];c.save();c.shadowColor='rgba(220,20,50,.9)';c.shadowBlur=30;c.fillStyle=RED;c.beginPath();c.arc(d[0],d[1],11,0,7);c.fill();c.restore();
+  lin(c,H*.65,H,0,.5);grain(c,.12)}});
+
+async function run(){await document.fonts.load('800 60px "Shippori Mincho B1"');await document.fonts.load('600 30px "Cormorant Garamond"');await document.fonts.load('600 30px "Klee One"');await document.fonts.ready;
+ const L=document.getElementById('list');let last='';
+ for(const a of A){if(a.g!==last){const h=document.createElement('h2');h.textContent=a.g==='k'?'恋柱（紺×赤い糸・恋愛の学校）':'男RICH（白黒×赤一点・かっこよさ）';L.appendChild(h);last=a.g}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const card=document.createElement('div');card.className='card';card.id=a.no;L.appendChild(card);
+  try{await a.draw(c)}catch(e){c.fillStyle='#300';c.fillRect(0,0,W,H);txt(c,'読み込み失敗',100,400,{sz:60})}
+  const url=cv.toDataURL('image/jpeg',.93);
+  card.innerHTML=`<img class="out" src="${url}" alt="${a.no}"><div class="meta"><div class="no"><b>${a.no}</b>${a.name}</div></div><div class="why">${a.why}</div>
+  <div class="phone"><img class="bn" src="${url}"><svg class="ui" viewBox="0 0 200 77"><text x="8" y="9" font-size="6" fill="#fff" font-family="sans-serif">9:41</text><circle cx="100" cy="62" r="17" fill="#222" stroke="#fff" stroke-width="1.5"/></svg><div style="padding:24px 10px 12px;color:#fff;font-size:10px;text-align:center"><b>${a.g==='k'?'恋柱':'男RICH'}</b><br><span style="color:#aaa">${a.g==='k'?'@koibashira111':'@kaikaku28'}</span></div></div>`;
+ }}
+run();
+</script></body></html>
