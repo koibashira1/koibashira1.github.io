@@ -131,7 +131,7 @@ A.push({g:'m',no:'男F',name:'雨の東京駅、赤い傘（前回から残す�
 
 async function run(){const T=[...new Set(document.scripts[document.scripts.length-1].textContent)].join('');for(const w of [500,700,800])await document.fonts.load(`${w} 60px "Shippori Mincho B1"`,T);await document.fonts.load('600 30px "Klee One"',T);await document.fonts.load('600 30px "Cormorant Garamond"',T);await document.fonts.load('500 30px "Cormorant Garamond"',T);await document.fonts.ready;
  const L=document.getElementById('list');let last='';
- for(const a of A){if(a.g!==last){const h=document.createElement('h2');h.textContent=a.g==='k'?'恋柱（紺×赤い糸・恋愛の学校）':'男RICH（白黒×赤一点・かっこよさ）';L.appendChild(h);last=a.g}
+ const ONLY=new URLSearchParams(location.search).get('only');for(const a of A){if(ONLY&&a.no!==ONLY)continue;if(a.g!==last){const h=document.createElement('h2');h.textContent=a.g==='k'?'恋柱（紺×赤い糸・恋愛の学校）':'男RICH（白黒×赤一点・かっこよさ）';L.appendChild(h);last=a.g}
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
   const card=document.createElement('div');card.className='card';card.id=a.no;L.appendChild(card);
   try{await a.draw(c)}catch(e){c.fillStyle='#300';c.fillRect(0,0,W,H);txt(c,'読み込み失敗',100,400,{sz:60})}
