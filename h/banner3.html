@@ -67,22 +67,22 @@ A.push({g:'k',no:'恋B',name:'大図書館の奥へ続く赤い糸',why:'奥行�
   txt(c,'恋は、学べる。',120,170,{sz:70,sp:12,sh:22});txt(c,'KOIBASHIRA ACADEMY  ·  恋愛研究77本 × AI',124,224,{f:'Cormorant Garamond',wt:600,sz:24,sp:5,a:.8});grain(c,.12)}});
 
 A.push({g:'k',no:'恋C',name:'胸像の並ぶ書庫',why:'権威の角度。学者の胸像が並ぶ書庫は「研究の場所」そのもの。赤い糸は胸像の前をそっと横切るだけにして、学問と恋が出会う絵にしました。',
- async draw(c){const im=await load(U('photo-1505664194779-8beaceb93744'));cover(c,im,.5,.5,1.0);grade(c,NAVY,{contrast:1.2,gamma:.9});
-  hlin(c,0,W*.45,.75,0);lin(c,H*.6,H,0,.7);vignette(c,.45);
+ async draw(c){c.fillStyle='#04091a';c.fillRect(0,0,W,H);const im=await load(U('photo-1505664194779-8beaceb93744'));cover(c,im,.0,.5,1.0,W*.36,0,W*.64,H);grade(c,NAVY,{contrast:1.2,gamma:.9,x:Math.round(W*.36),y:0,w:Math.round(W*.64),h:H});
+  hlin(c,W*.36,W*.5,1,0,'4,9,26');lin(c,H*.6,H,0,.7);vignette(c,.45);
   thread(c,[[-30,520],[400,470],[800,500],[1150,430],[1400,470],[1700,420],[2120,460]],{w:3.4});
   txt(c,'恋を、学問にした。',120,190,{sz:70,sp:10,sh:22});txt(c,'恋愛研究77本 × AI  ／  あなた1人のための答え',124,250,{sz:28,sp:4,wt:500,a:.82});grain(c,.12)}});
 
 A.push({g:'k',no:'恋D',name:'机の上の本と、しおりの赤い糸',why:'近い角度。夜の机で開いた本に、赤い糸がしおりとして挟まっている。「あなたの恋の教科書」を1枚で語ります。図書館より身近で、女性にも男性にも入りやすい形。',
  async draw(c){c.fillStyle='#060c1e';c.fillRect(0,0,W,H);const im=await load(U('photo-1778664305516-8243da9c2098'));cover(c,im,.5,.6,1.0,W*.46,0,W*.54,H);grade(c,NAVY,{contrast:1.15,gamma:.85,x:Math.round(W*.46),y:0,w:Math.round(W*.54),h:H});
   hlin(c,W*.46,W*.62,1,0,'6,12,30');lin(c,H*.6,H,0,.65);
-  const b=window.__bk||[1820,560];thread(c,[[110,320],[500,330],[900,360],[1250,420],[1500,470],[b[0]-150,b[1]-20],[b[0],b[1]],[b[0]+30,b[1]+80],[b[0]+20,b[1]+200]],{w:3.4});
+  const b=[1820,560];thread(c,[[-30,470],[400,475],[900,480],[1250,500],[1500,520],[b[0]-150,b[1]-10],[b[0],b[1]],[b[0]+30,b[1]+80],[b[0]+20,b[1]+200]],{w:3.4});
   txt(c,'あなたの恋の、',110,190,{sz:68,sp:10,sh:16});txt(c,'教科書。',110,282,{sz:68,sp:10,sh:16});
   txt(c,'KOIBASHIRA  ·  恋愛研究77本 × AI',114,380,{f:'Cormorant Garamond',wt:600,sz:24,sp:5,a:.75});grain(c,.12)}});
 
 A.push({g:'k',no:'恋E',name:'書庫の窓、夜明け前',why:'言葉なしの雰囲気の角度。背の高い書庫の奥の窓だけがほのかに光り、赤い糸が窓へ向かう。静かで上品、プロフィールの字の邪魔をしません。',
  async draw(c){c.fillStyle='#04091a';c.fillRect(0,0,W,H);const im=await load(U('photo-1764529079425-2ce32cd92b8a'));cover(c,im,.5,.32,1.0,W*.5-H*.62,0,H*1.24,H);grade(c,NAVY,{contrast:1.15,gamma:.85,x:Math.round(W*.5-H*.62),y:0,w:Math.round(H*1.24),h:H});
   hlin(c,W*.5-H*.62,W*.5-H*.62+260,1,0,'4,9,26');hlin(c,W*.5+H*.62-260,W*.5+H*.62,0,1,'4,9,26');lin(c,H*.6,H,0,.6);
-  thread(c,[[-30,560],[400,520],[760,470],[950,330],[1040,250],[1100,300],[1300,420],[1700,470],[2120,430]],{w:3.2});grain(c,.12)}});
+  thread(c,[[-30,540],[500,500],[880,450],[1010,400],[1060,355],[1040,322],[1008,350],[1040,405],[1200,440],[1700,460],[2120,440]],{w:3.2});grain(c,.12)}});
 
 A.push({g:'k',no:'恋F',name:'図書館に、恋柱学園の校章',why:'1番の写真に、前回の校章を小さく重ねた合わせ技。雰囲気の良さ（1番）と権威（校章）を両取りする角度です。',
  async draw(c){const im=await load(U('photo-1647793294248-4a3187b0d6a6'));cover(c,im,.5,.55,1.0);grade(c,NAVY,{contrast:1.12,gamma:.95});
@@ -112,10 +112,10 @@ A.push({g:'m',no:'男C',name:'夜の摩天楼、頂上に赤',why:'上を目指�
   const t=window.__tw||[1045,215];c.save();c.shadowColor='rgba(230,25,50,1)';c.shadowBlur=40;c.fillStyle='#ff2a45';c.beginPath();c.arc(t[0],t[1],9,0,7);c.fill();c.shadowBlur=90;c.globalAlpha=.6;c.beginPath();c.arc(t[0],t[1],22,0,7);c.fill();c.restore();
   txt(c,'頂上は、',120,180,{sz:72,sp:12,sh:20});txt(c,'いつも空いている。',120,270,{sz:72,sp:12,sh:20});grain(c,.12)}});
 
-A.push({g:'m',no:'男D',name:'東京の街を歩くスーツの男',why:'等身大で憧れる角度。白黒の東京の交差点を、スーツの男が前を見て歩く。映画の宣伝写真のような質感で、20〜30代の男がそのまま自分を重ねられます。',
+A.push({g:'m',no:'男D',name:'東京の街を歩くスーツの男',why:'等身大で憧れる角度。白黒の東京の街を、スーツの男がまっすぐ前を見て歩く。「流されるな。」と合わせ、人の流れに負けない男を見せます。映画の宣伝写真のような質感で、20〜30代の男がそのまま自分を重ねられます。',
  async draw(c){const im=await load(U('photo-1524991480436-74348b3085fe'));cover(c,im,.85,.35,1.0);grade(c,MONO,{contrast:1.3,gamma:1.15});
   hlin(c,0,W*.5,.85,0);lin(c,H*.62,H,0,.65);
-  txt(c,'背中で、',120,250,{sz:84,sp:14,wt:800,sh:20});txt(c,'語れ。',120,360,{sz:84,sp:14,wt:800,sh:20});rule(c,126,405,90);txt(c,'男RICH',126,470,{sz:28,sp:10,wt:700,a:.7});grain(c,.12)}});
+  txt(c,'流されるな。',120,300,{sz:88,sp:14,wt:800,sh:20});rule(c,126,345,90);txt(c,'男RICH',126,410,{sz:28,sp:10,wt:700,a:.7});grain(c,.12)}});
 A.push({g:'m',no:'男E',name:'彫像と「己を知れ。」（前回から残す）',why:'権威×かっこよさの最強の組み合わせ。古代ギリシャの神殿に刻まれた「汝自身を知れ」と、大理石の彫像。男の自己啓発で今いちばん強い世界観（彫像×白黒）で、診断（自分を知る）と意味が一致します。',
  async draw(c){c.fillStyle='#000';c.fillRect(0,0,W,H);const im=await load(U('photo-1670813885725-e3c5391dcd31'));cover(c,im,.5,.42,1.0,W*.42,0,W*.58,H);grade(c,MONO,{contrast:1.35,gamma:1.1});
   hlin(c,W*.42,W*.6,1,0);lin(c,H*.6,H,0,.6);
