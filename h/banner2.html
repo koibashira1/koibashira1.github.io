@@ -137,7 +137,9 @@ A.push({g:'m',no:'男04',name:'袖を整える手',why:'「一流の男の身だ
   txt(c,'整えた男から、',W*.6,300,{sz:70,sp:10});txt(c,'上に行く。',W*.6,395,{sz:70,sp:10});rule(c,W*.6+4,435,80);grain(c,.12)}});
 
 A.push({g:'m',no:'男05',name:'雨の東京駅、ひとり',why:'映画の1場面のような案。雨の東京駅前を傘で歩く1人。「群れるな。」の一言と合わさり、孤独に強くなる男の物語が浮かびます。',
- async draw(c){const im=await load(U('photo-1707176651899-57e65a371a1c'));cover(c,im,.5,.6,1.0);grade(c,MONO,{contrast:1.25,gamma:1.15});{const U0=[845,585,170,110];const d=c.getImageData(U0[0]-U0[2],U0[1]-U0[3],U0[2]*2,U0[3]*2),p=d.data;for(let y=0;y<U0[3]*2;y++)for(let x=0;x<U0[2]*2;x++){const dx=(x-U0[2])/U0[2],dy=(y-U0[3])/U0[3];if(dx*dx+dy*dy>1||x>U0[2]*2-15)continue;const i=(y*U0[2]*2+x)*4,l=p[i];if(l<105)continue;const k=Math.min(1,(l-105)/60);p[i]=p[i]*(1-k)+(l*.95+40)*k;p[i+1]=p[i+1]*(1-k)+l*.12*k;p[i+2]=p[i+2]*(1-k)+l*.16*k}c.putImageData(d,U0[0]-U0[2],U0[1]-U0[3])}
+ async draw(c){const im=await load(U('photo-1707176651899-57e65a371a1c'));cover(c,im,.5,.6,1.0);grade(c,MONO,{contrast:1.25,gamma:1.15});{const T=document.createElement('canvas');T.width=W;T.height=H;const t=T.getContext('2d');t.drawImage(c.canvas,0,0);grade(t,[[0,'#160004'],[.45,'#8f1022'],[.8,'#e2384c'],[1,'#ffe0e3']],{contrast:1.15});
+ const M=document.createElement('canvas');M.width=W;M.height=H;const m=M.getContext('2d');m.filter='blur(3px)';m.fillStyle='#fff';m.beginPath();[[677,528],[725,506],[787,496],[856,498],[906,534],[935,585],[952,654],[912,641],[850,610],[787,585],[725,559],[687,547]].forEach((q,k)=>k?m.lineTo(...q):m.moveTo(...q));m.closePath();m.fill();
+ t.globalCompositeOperation='destination-in';t.drawImage(M,0,0);c.drawImage(T,0,0)}
   lin(c,0,300,.6,0);lin(c,H*.6,H,0,.6);vignette(c,.55);
   txt(c,'群れるな。',150,230,{sz:110,sp:16,wt:800,sh:20});rule(c,156,275,80);grain(c,.13)}});
 
